@@ -160,7 +160,15 @@ func getEnvBool(key string, defaultValue bool) bool {
 // errCancelled indicates the user aborted the fzf selection (e.g. Esc or Ctrl-C).
 var errCancelled = errors.New("selection cancelled")
 
-func pickResources(names []string) ([]string, error) {
+func fzfArgs(query string) []string {
+	args := []string{"-m", "--cycle", fmt.Sprintf("--preview=%s --preview {+}", os.Args[0])}
+	if query != "" {
+		args = append(args, "--query="+query)
+	}
+	return args
+}
+
+func pickResources(names []string, query string) ([]string, error) {
 	in := bytes.Buffer{}
 	in.WriteString(allMarker)
 	for _, n := range names {
@@ -169,7 +177,7 @@ func pickResources(names []string) ([]string, error) {
 	}
 
 	buf := bytes.Buffer{}
-	cmd := exec.Command("fzf", "-m", "--cycle", fmt.Sprintf("--preview=%s --preview {+}", os.Args[0]))
+	cmd := exec.Command("fzf", fzfArgs(query)...)
 	cmd.Stdin = &in
 	cmd.Stdout = &buf
 	cmd.Stderr = os.Stderr
@@ -204,6 +212,7 @@ func main() {
 	tfBin := flag.String("tf-bin", getEnv("TFRS_TF_BIN", "terraform"), "path to the terraform/open tofu binary")
 	maxDepth := flag.Int("depth", getEnvInt("TFRS_MAX_DEPTH", 0), "how many levels to descend into submodules")
 	prefix := flag.String("prefix", getEnv("TFRS_PREFIX", ""), "add as a prefix before each selected entry")
+	query := flag.String("query", getEnv("TFRS_QUERY", ""), "initial search query for fzf")
 	execCmd := flag.String("exec", getEnv("TFRS_EXEC_CMD", ""), "if set, executes the command using all args and passes the selected, prefixed resources")
 	preview := flag.Bool("preview", getEnvBool("TFRS_PREVIEW", false), "used internally to create content of the preview window")
 	useTfState := flag.Bool("use-state", getEnvBool("TFRS_USE_STATE", false), "use `terraform state list` to determine the available resources")
@@ -258,7 +267,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	selected, err := pickResources(resources)
+	selected, err := pickResources(resources, *query)
 	if err != nil {
 		if errors.Is(err, errCancelled) {
 			os.Exit(0)

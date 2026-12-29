@@ -34,6 +34,9 @@ tfrs --prefix '-target=' --exec terraform -- plan
 # Descend two levels into submodules
 tfrs --depth 2
 
+# Start with a search you can edit in fzf
+tfrs --query 'aws_instance !test'
+
 # Discover resources from the state instead of parsing the configuration
 tfrs --use-state
 ```
@@ -51,6 +54,7 @@ running anything.
 | `--tf-bin`    | `TFRS_TF_BIN`     | `terraform`  | Path to the terraform/OpenTofu binary (used by `--use-state`).     |
 | `--depth`     | `TFRS_MAX_DEPTH`  | `0`          | How many levels to descend into submodules.                        |
 | `--prefix`    | `TFRS_PREFIX`     | *(empty)*    | Add as a prefix before each selected entry (e.g. `-target=`).      |
+| `--query`     | `TFRS_QUERY`      | *(empty)*    | Set the initial search in fzf. Ignored with `--list`.              |
 | `--exec`      | `TFRS_EXEC_CMD`   | *(empty)*    | If set, run this command and pass the selected, prefixed resources.|
 | `--use-state` | `TFRS_USE_STATE`  | `false`      | Use `terraform state list` to determine the available resources.   |
 | `--version`   |                   |              | Print version information.                                         |
