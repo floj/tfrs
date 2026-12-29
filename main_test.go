@@ -8,6 +8,21 @@ import (
 	"testing"
 )
 
+func TestFzfArgs(t *testing.T) {
+	// Leave fzf's own defaults alone when no initial query is set.
+	want := []string{"-m", "--cycle", "--preview=" + os.Args[0] + " --preview {+}"}
+	if got := fzfArgs(""); !reflect.DeepEqual(got, want) {
+		t.Errorf("fzfArgs(empty) = %q, want %q", got, want)
+	}
+
+	for _, query := range []string{"module.vpc", "'aws_instance !test", "--web 東京"} {
+		args := append(want, "--query="+query)
+		if got := fzfArgs(query); !reflect.DeepEqual(got, args) {
+			t.Errorf("fzfArgs(%q) = %q, want %q", query, got, args)
+		}
+	}
+}
+
 func TestParseStateList(t *testing.T) {
 	tests := []struct {
 		name     string
